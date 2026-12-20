@@ -129,7 +129,7 @@ local Aliases = {} -- base name -> name to show (filled from Aliases.lua at star
 
 local function MyCharacter()
     local lp = Players.LocalPlayer
-    local alive = workspace:FindFirstChild("Alive")
+    local alive = workspace:FindFirstChild("World"):FindFirstChild("Live")
     return (lp and alive and alive:FindFirstChild(lp.Name)) or (lp and lp.Character)
 end
 
@@ -137,7 +137,6 @@ local function IsPlayerModel(model)
     return Players:FindFirstChild(CleanName(model.Name)) ~= nil
 end
 
--- everyone in workspace.Alive except you
 local function WatchedCharacters()
     local list = {}
     local alive = workspace:FindFirstChild("Alive")
