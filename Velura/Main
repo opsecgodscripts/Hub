@@ -3,10 +3,10 @@ local VERSION   = "v1.1.1" -- bump this every update; shown bottom-right of the 
 local LOG_TAG   = "[Velura]"
 
 -- Animation data and ignore list live in the Hub repo (opsecgodscripts/Hub, RuneSlayer folder)
-local ANIM_URL   = "https://raw.githubusercontent.com/opsecgodscripts/Hub/refs/heads/main/RuneSlayer/Animations.lua"
-local IGNORE_URL = "https://raw.githubusercontent.com/opsecgodscripts/Hub/refs/heads/main/RuneSlayer/IgnoredAnimations.lua"
+local ANIM_URL   = "https://raw.githubusercontent.com/opsecgodscripts/Hub/refs/heads/main/Velura/Animations.lua"
+local IGNORE_URL = "https://raw.githubusercontent.com/opsecgodscripts/Hub/refs/heads/main/Velura/IgnoredAnimations.lua"
 -- names shown on the ESP / in logs for things in workspace.Alive (see the file for how it works)
-local ALIAS_URL  = "https://raw.githubusercontent.com/opsecgodscripts/Hub/refs/heads/main/RuneSlayer/Aliases.lua"
+local ALIAS_URL  = "https://raw.githubusercontent.com/opsecgodscripts/Hub/refs/heads/main/Velura/Aliases.lua"
 
 local LOGO_URL = "https://raw.githubusercontent.com/opsecgodscripts/UiLibrary/refs/heads/main/assets/logo.png"
 
