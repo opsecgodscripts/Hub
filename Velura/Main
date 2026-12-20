@@ -2,26 +2,87 @@ local GAME_NAME = "Velura"
 local VERSION   = "v1.1.1" -- bump this every update; shown bottom-right of the menu
 local LOG_TAG   = "[Velura]"
 
--- Animation data and ignore list live in the Hub repo (opsecgodscripts/Hub, RuneSlayer folder)
 local ANIM_URL   = "https://raw.githubusercontent.com/opsecgodscripts/Hub/refs/heads/main/Velura/Animations.lua"
-local IGNORE_URL = "https://raw.githubusercontent.com/opsecgodscripts/Hub/refs/heads/main/Velura/IgnoredAnimations.lua"
--- names shown on the ESP / in logs for things in workspace.Alive (see the file for how it works)
-local ALIAS_URL  = "https://raw.githubusercontent.com/opsecgodscripts/Hub/refs/heads/main/Velura/Aliases.lua"
-
+local IGNORE_URL = "https://raw.githubusercontent.com/opsecgodscripts/Hub/refs/head/s/main/Velura/IgnoredAnimations.lua"
+local ALIAS_URL  = "https://raw.githubusercontent.com/opsecgodscripts/Hub/refs/headsmain/Velura/Aliases.lua"
 local LOGO_URL = "https://raw.githubusercontent.com/opsecgodscripts/UiLibrary/refs/heads/main/assets/logo.png"
+local UI_URL = "https://raw.githubusercontent.com/opsecgodscripts/UiLibrary/refs/heads/main/UiLibrary/Library.lua"
+
+local LOCAL = {
+    enabled = true,
+        ignored = [[
+    82074729103644,
+    99747508566917,
+    97641524780484,
+    85580877227670,
+    97470960401363,
+    87499604490415,
+    95601201673246,
+    112611058574440,
+    95724315662565,
+    118154317951692,
+    124743622986714,
+    107725012147190,
+    87361467460075,
+    82778532987110,
+    113158737498042,
+    86484833269684,
+    74829420042241,
+    132088293618390,
+    84314242684475,
+    92511318064517,
+    91643917845157,
+    136890473135909,
+    123379574642462,
+    95691948316675,
+    91778137451458,
+    125474942810360,
+    85466730142981,
+    121770149447788,
+    113082987397467,
+    111091996757854,
+    85927615132717,
+    120718535444850,
+    74675827633756,
+    109481394814080,
+    86876847581740,
+    102528234890203,
+    131228206668200,
+    115471270805734,
+    113558974363384,
+]],
+
+    anims = {
+    Test = {
+        facing = "FRWD",
+        range = 15,  
+        angle = 70,     
+        type = "parry",  
+		
+        Hi = { id = "123", t = 0.275 },
+        Bye = { id = "456", t = 0.3 },
+        },
+    Test2 = {
+        facing = "FRWD",
+        range = 15,  
+        angle = 70,     
+        type = "parry",  
+		
+        Hello = { id = "789", t = 0.275 },
+        GOodbye = { id = "101112", t = 0.3 },
+        },
+
+        
+    }
+}
 
 local KEY_PARRY  = 0x46 -- F
 local KEY_DODGE  = 0x51 -- Q
 
--- All animation timings in the data file are tuned for roughly this ping (ms).
 local BASE_PING = 60
-
--- Used for an animation that has no base distance in the data file while "Use General Range" is off.
 local DEFAULT_ANIM_RANGE = 20
-
 local SCAN_INTERVAL = 0.018
 
-local UI_URL = "https://raw.githubusercontent.com/opsecgodscripts/UiLibrary/refs/heads/main/UiLibrary/Library.lua"
 local Library, Window
 do
     -- "?t=..." skips GitHub's cache, which can hand out an old copy for a few minutes after a push
@@ -125,7 +186,7 @@ local Aliases = {} -- base name -> name to show (filled from Aliases.lua at star
 
 local function MyCharacter()
     local lp = Players.LocalPlayer
-    local alive = workspace:FindFirstChild("World"):FindFirstChild("Live")
+    local alive = workspace:FindFirstChild("World") and workspace.World:FindFirstChild("Live")
     return (lp and alive and alive:FindFirstChild(lp.Name)) or (lp and lp.Character)
 end
 
@@ -135,7 +196,7 @@ end
 
 local function WatchedCharacters()
     local list = {}
-    local alive = workspace:FindFirstChild("Alive")
+    local alive = workspace:FindFirstChild("World") and workspace.World:FindFirstChild("Live")
     if not alive then return list end
     local lp = Players.LocalPlayer
     local myName = lp and lp.Name
@@ -611,16 +672,23 @@ local function LoadData()
     end
 
     if data then
-        local cats = ReadCategories(src)
+        local localEntries = {}
+    if LOCAL.enabled then
+        Collect(LOCAL.anims, localEntries, "", "Local", {})
+        for _, e in ipairs(localEntries) do e.isLocal = true end
+        if #localEntries > 0 then data = data or {} end
+    end
+        local cats = src and ReadCategories(src) or {}
         local n = 0
         local entries = {}
         Collect(data, entries, "", nil, {})
+        for _, e in ipairs(localEntries) do entries[#entries + 1] = e end
         for _, e in ipairs(entries) do
             local id, spec = e.id, e.spec
             if id and not PLACEHOLDER_IDS[id] then
                 local actions, range = Normalize(spec)
                 if actions then
-                    local where = cats[id]
+                    local where = not e.isLocal and cats[id] or nil
                     local move = e.name or (type(spec) == "table" and spec.name and tostring(spec.name)) or id
                     local label = move
                     if where and move:sub(1, #where.cat + 1) ~= where.cat .. " " then
@@ -810,12 +878,15 @@ local function LoadIgnored()
     local src = HttpGet(FreshUrl(IGNORE_URL))
     if not src then
         Log("Failed to download ignore list from " .. IGNORE_URL)
-        return
+    else
+        for line in src:gmatch("[^\r\n]+") do
+            line = line:gsub("%-%-.*$", "")
+            for id in line:gmatch("%d+") do IgnoredIds[id] = true end
+        end
     end
 
-    for line in src:gmatch("[^\r\n]+") do
-        line = line:gsub("%-%-.*$", "")
-        for id in line:gmatch("%d+") do IgnoredIds[id] = true end
+    if LOCAL.enabled then
+        for id in LOCAL.ignored:gsub("%-%-[^\r\n]*", ""):gmatch("%d+") do IgnoredIds[id] = true end
     end
 
     local n = 0
