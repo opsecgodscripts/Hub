@@ -3,8 +3,8 @@ local VERSION   = "v1.1.1" -- bump this every update; shown bottom-right of the 
 local LOG_TAG   = "[Velura]"
 
 local ANIM_URL   = "https://raw.githubusercontent.com/opsecgodscripts/Hub/refs/heads/main/Velura/Animations.lua"
-local IGNORE_URL = "https://raw.githubusercontent.com/opsecgodscripts/Hub/refs/head/s/main/Velura/IgnoredAnimations.lua"
-local ALIAS_URL  = "https://raw.githubusercontent.com/opsecgodscripts/Hub/refs/headsmain/Velura/Aliases.lua"
+local IGNORE_URL = "https://raw.githubusercontent.com/opsecgodscripts/Hub/refs/heads/main/Velura/IgnoredAnimations.lua"
+local ALIAS_URL  = "https://raw.githubusercontent.com/opsecgodscripts/Hub/refs/heads/main/Velura/Aliases.lua"
 local LOGO_URL = "https://raw.githubusercontent.com/opsecgodscripts/UiLibrary/refs/heads/main/assets/logo.png"
 local UI_URL = "https://raw.githubusercontent.com/opsecgodscripts/UiLibrary/refs/heads/main/UiLibrary/Library.lua"
 
@@ -53,14 +53,14 @@ local LOCAL = {
 ]],
 
     anims = {
-    Test = {
-        facing = "FRWD",
+    HuskKing = {
+        facing = "AOE",
         range = 15,  
         angle = 70,     
         type = "parry",  
 		
-        Hi = { id = "123", t = 0.275 },
-        Bye = { id = "456", t = 0.3 },
+        Slam = { id = "115897626146397", t = 0.575 },
+        DoubleSwipe = { id = "117277182502843", t = { 0.875, 1.5} },
         },
     Test2 = {
         facing = "FRWD",
@@ -81,7 +81,7 @@ local KEY_DODGE  = 0x51 -- Q
 
 local BASE_PING = 60
 local DEFAULT_ANIM_RANGE = 20
-local SCAN_INTERVAL = 0.018
+local SCAN_INTERVAL = 0.005
 
 local Library, Window
 do
@@ -140,6 +140,16 @@ for line in game:HttpGet("https://getvexor.fyi/offsets.hpp"):gmatch("[^\r\n]+") 
 end
 
 local OFF_ANIM = offsets.AnimationTrack.Animation
+
+local KnownOffsets = {
+    AnimationId      = offsets.Misc.AnimationId,
+    ClassDescriptor  = offsets.Instance.ClassDescriptor,
+    ClassName        = offsets.Instance.ClassName,
+    TimePosition     = offsets.AnimationTrack.TimePosition,
+    TrackSpeed       = offsets.AnimationTrack.Speed,
+    ActiveAnimations = offsets.Animator.ActiveAnimations,
+    NodeNext         = 0x10,
+}
 
 local function ReadPointer(addr)
     local ok, v = pcall(memory_read, "uintptr_t", addr)
