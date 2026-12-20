@@ -21,10 +21,6 @@ local DEFAULT_ANIM_RANGE = 20
 
 local SCAN_INTERVAL = 0.018
 
--- UI LIBRARY (opsecgodscripts/UiLibrary)
--- Drawn with the Drawing API. Running the script again replaces the old window, and every control with a Flag
--- is saved to RuneSlayer/settings.json and comes back on the next run. Theme, font, menu key, configs and
--- Unload are in the built-in UI tab.
 local UI_URL = "https://raw.githubusercontent.com/opsecgodscripts/UiLibrary/refs/heads/main/UiLibrary/Library.lua"
 local Library, Window
 do
