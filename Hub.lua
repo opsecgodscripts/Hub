@@ -23,6 +23,10 @@ local GAMES = {
 		112498449402953,
 		99995671928896,
 	},
+	Velura = {
+		90434073119702,
+		105979395375371,
+	},
 	-- Deepwoken = { -- add Deepwoken's ids here once Deepwoken/Main has a script
 	-- 	1234567890,
 	-- 	1234567891,
